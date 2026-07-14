@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090a0d" />
+  <title>入席对局 · 月下疑局</title>
+  <meta name="description" content="月下疑局：6 人经典狼人杀单人对战。" />
+  <link rel="icon" href="assets/cursor-seal.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <div class="game-grain" aria-hidden="true"></div>
+  <div class="game-glow" aria-hidden="true"></div>
+
+  <header class="game-nav">
+    <a class="game-brand" href="index.html" aria-label="返回月下疑局落地页"><span>月</span> 月下疑局</a>
+    <div class="game-nav-meta"><span id="day-label">夜宴未启</span><i></i><span>6 人经典局</span></div>
+    <button id="restart-top" class="nav-text-button" type="button">重开此局</button>
+  </header>
+
+  <main class="game-main">
+    <section id="setup-screen" class="screen setup-screen" aria-labelledby="setup-title">
+      <div class="setup-panel">
+        <p class="eyebrow">玄月夜宴 · 六人席</p>
+        <h1 id="setup-title">择一面具，<br><i>入一场疑局。</i></h1>
+        <p class="setup-lead">你将与五位心思各异的赴宴者同席。选择想体验的身份，剩余面具会被暗中分配。</p>
+        <div class="role-choices" role="group" aria-label="选择你的身份">
+          <button class="role-choice" type="button" data-role="villager"><span class="choice-seal">民</span><b>平民</b><small>没有夜间能力，用判断守住夜宴。</small></button>
+          <button class="role-choice featured" type="button" data-role="seer"><span class="choice-seal">卜</span><b>预言家</b><small>每夜查验一人，洞悉其阵营。</small></button>
+          <button class="role-choice" type="button" data-role="wolf"><span class="choice-seal">狼</span><b>狼人</b><small>潜入人群，夜间决定袭击目标。</small></button>
+        </div>
+        <p class="setup-footnote">2 狼人 · 1 预言家 · 3 平民<br>AI 发言与投票由局势和身份驱动，所有数据仅保存在本机浏览器。</p>
+      </div>
+      <div class="setup-art" aria-hidden="true"></div>
+    </section>
+
+    <section id="resume-screen" class="screen resume-screen hidden" aria-labelledby="resume-title">
+      <div class="resume-card">
+        <p class="eyebrow">未尽的夜宴</p>
+        <h1 id="resume-title">上一局尚未结束。</h1>
+        <p id="resume-description">月色仍在，座上仍有人等待你的裁决。</p>
+        <div class="resume-actions"><button id="resume-game" class="gold-button" type="button">续写此局 <span>→</span></button><button id="discard-game" class="outline-button" type="button">另起新局</button></div>
+      </div>
+    </section>
+
+    <section id="game-screen" class="game-screen hidden" aria-labelledby="game-title">
+      <div class="board-backdrop" aria-hidden="true"></div>
+      <div class="board-shade" aria-hidden="true"></div>
+      <div class="game-board wrap">
+        <aside class="narrator-panel">
+          <div class="narrator-portrait"><img src="assets/werewolf-moderator.png" alt="掌灯人" /></div>
+          <div class="narrator-copy">
+            <p class="eyebrow">掌灯人</p>
+            <h2 id="game-title">夜宴待启</h2>
+            <p id="phase-instruction">请先选择一张身份面具。</p>
+          </div>
+          <div class="round-counter"><span>第</span><b id="round-number">一</b><span>夜</span></div>
+        </aside>
+
+        <section class="table-zone" aria-label="夜宴圆桌">
+          <div class="moon-disc" aria-hidden="true"></div>
+          <div id="player-seats" class="player-seats"></div>
+          <div class="table-center">
+            <span id="phase-glyph">月</span>
+            <p id="phase-name">夜宴</p>
+          </div>
+        </section>
+
+        <aside class="action-panel">
+          <div class="private-card">
+            <p>你的面具</p>
+            <div id="private-role" class="private-role"><span>？</span><b>尚未入席</b></div>
+            <p id="private-hint" class="private-hint">选择身份后，此处将记录你的私密线索。</p>
+          </div>
+          <div id="event-scroll" class="event-scroll" aria-live="polite"><p class="scroll-label">夜宴记</p><div id="event-log" class="event-log"></div></div>
+        </aside>
+      </div>
+
+      <section class="command-deck wrap">
+        <div id="speech-panel" class="speech-panel hidden" aria-live="polite">
+          <p class="eyebrow">席间陈词</p>
+          <div class="speech-speaker"><span id="speaker-seal">沈</span><div><b id="speaker-name">沈砚</b><small id="speaker-title">谨慎的书生</small></div></div>
+          <p id="speech-text">灯火将暗，先听第一位宾客说话。</p>
+        </div>
+        <div id="action-content" class="action-content"><p>请从上方选择身份，夜宴便会开始。</p></div>
+        <div class="command-footer"><span id="action-status">入席后，每一轮决定都会留下痕迹。</span><button id="primary-action" class="gold-button" type="button" disabled>等待入席</button></div>
+      </section>
+    </section>
+
+    <section id="result-screen" class="screen result-screen hidden" aria-labelledby="result-title">
+      <div class="result-wash" aria-hidden="true"></div>
+      <div class="result-card">
+        <p id="result-eyebrow" class="eyebrow">夜宴落幕</p>
+        <h1 id="result-title">真相已明。</h1>
+        <p id="result-copy">月亮会记得每一个谎言。</p>
+        <div id="result-roles" class="result-roles"></div>
+        <div class="result-actions"><button id="new-game" class="gold-button" type="button">再开一局 <span>↻</span></button><a class="outline-button" href="index.html">返回夜宴</a></div>
+      </div>
+    </section>
+  </main>
+
+  <template id="seat-template">
+    <button class="seat" type="button"><span class="seat-index"></span><span class="seat-seal"></span><span class="seat-name"></span><small class="seat-state"></small></button>
+  </template>
+
+  <script src="game-engine.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
