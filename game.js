@@ -40,17 +40,22 @@
 
   let state = null;
   let selectedTargetId = null;
+  let lastSeerReveal = null;
 
   function chineseNumber(value) {
     return ['零', '一', '二', '三', '四', '五', '六'][value] || String(value);
   }
 
   function saveGame() {
-    if (!state || state.phase === 'result') {
-      localStorage.removeItem(STORAGE_KEY);
-      return;
+    try {
+      if (!state || state.phase === 'result') {
+        localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.toSnapshot()));
+    } catch {
+      // 存储不可用（隐私模式或配额已满）时跳过存档，游戏继续运行
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.toSnapshot()));
   }
 
   function loadGame() {
@@ -107,7 +112,6 @@
       seat.classList.toggle('human', player.id === state.humanId);
       seat.classList.toggle('dead', !player.alive);
       seat.disabled = !player.alive;
-      seat.addEventListener('click', () => selectTarget(player.id));
       elements.seats.appendChild(fragment);
     });
   }
@@ -175,12 +179,6 @@
     return `<div class="target-grid">${targets.map((player) => `<button class="target-button ${selectedTargetId === player.id ? 'selected' : ''}" type="button" data-target-id="${player.id}"><small>${label}</small><b>${player.name}</b></button>`).join('')}</div>`;
   }
 
-  function bindTargetButtons() {
-    elements.actionContent.querySelectorAll('[data-target-id]').forEach((button) => {
-      button.addEventListener('click', () => selectTarget(button.dataset.targetId));
-    });
-  }
-
   function selectTarget(targetId) {
     if (!state || !state.getPlayer(targetId)?.alive) return;
     selectedTargetId = targetId;
@@ -226,7 +224,6 @@
       disabled: !selectedTargetId,
       onClick: () => submitNightChoice(),
     });
-    bindTargetButtons();
   }
 
   function resolvePassiveNight() {
@@ -250,7 +247,7 @@
       }
       if (state.human().role === 'seer') {
         const target = state.getPlayer(result.targetId);
-        elements.actionStatus.textContent = `${target.name} 的阵营是：${result.camp === 'wolf' ? '狼人' : '好人'}。`;
+        lastSeerReveal = `星象已显：${target.name} 的阵营为${result.camp === 'wolf' ? '狼人' : '好人'}。`;
       }
       presentDawn();
     } catch (error) {
@@ -264,10 +261,11 @@
     const victim = state.nightVictimId ? state.getPlayer(state.nightVictimId) : null;
     setAction({
       content: `<p>${victim ? `晨钟响起，${victim.name} 的座位已空。` : '晨钟响起，昨夜无人离席。'} 掌灯人请所有幸存者睁眼。</p>`,
-      status: victim ? '夜幕带走了一位宾客。' : '所有人暂时安全。',
+      status: [lastSeerReveal, victim ? '夜幕带走了一位宾客。' : '所有人暂时安全。'].filter(Boolean).join(' '),
       buttonText: '听取陈词',
       onClick: () => {
         state.revealDawn();
+        lastSeerReveal = null;
         saveGame();
         presentDiscussion();
       },
@@ -320,7 +318,6 @@
       disabled: !selectedTargetId,
       onClick: () => submitVote(),
     });
-    bindTargetButtons();
   }
 
   function submitVote() {
@@ -395,11 +392,25 @@
   document.querySelector('#new-game').addEventListener('click', resetGame);
   document.querySelector('#resume-game').addEventListener('click', () => continueGame());
   document.querySelector('#discard-game').addEventListener('click', resetGame);
+  elements.seats.addEventListener('click', (event) => {
+    const seat = event.target.closest('[data-player-id]');
+    if (seat && !seat.disabled) selectTarget(seat.dataset.playerId);
+  });
+  elements.actionContent.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-target-id]');
+    if (button) selectTarget(button.dataset.targetId);
+  });
 
-  if (window.matchMedia('(pointer: fine)').matches) {
+  const glow = document.querySelector('.game-glow');
+  if (glow && window.matchMedia('(pointer: fine)').matches) {
+    let glowFrame = null;
     window.addEventListener('pointermove', (event) => {
-      document.querySelector('.game-glow').style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
-    });
+      if (glowFrame) return;
+      glowFrame = requestAnimationFrame(() => {
+        glow.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+        glowFrame = null;
+      });
+    }, { passive: true });
   }
 
   const savedState = loadGame();
